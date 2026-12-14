@@ -94,11 +94,29 @@ flutter pub get
 flutter run -d <device>       # android / ios / chrome / macos / windows / linux
 ```
 
-### Platform setup (already applied in this project)
+### Release builds
+
+**Android**
+
+```bash
+flutter build apk --release          # universal APK
+flutter build appbundle --release    # Play Store upload
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Release
+builds are signed with `android/app/leaflet-release.jks`, whose credentials live
+in `android/key.properties` — both are git-ignored. **Back them up**: without
+that keystore you cannot ship updates to a published app. If `key.properties` is
+missing, the build falls back to debug signing so CI or a fresh clone still
+compiles.
+
+## Platform setup (already applied in this project)
 
 - **Android**: `CAMERA` permission and camera features are declared; release
   builds use `android/app/proguard-rules.pro` to keep ONNX Runtime classes.
-  Gradle downloads the ONNX Runtime AAR on first build, so it needs network.
+  Gradle downloads the ONNX Runtime AAR on first build, and AGP installs the
+  SDK platform, NDK 28.2 and CMake automatically if they are missing, so it
+  needs network and a few GB of free disk on a fresh machine.
 - **iOS**: deployment target is 16.0 (ONNX Runtime requirement) and
   `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription` are set.
   Flutter 3.44+ uses Swift Package Manager by default, which this plugin
@@ -133,6 +151,34 @@ flutter test
 Tests cover softmax/top-k maths, the NCHW sampler (including crop and rotation
 mapping), image decoding, species metadata and the result panel states. They do
 not touch the camera or ONNX Runtime, so they run on any machine.
+
+## Credits
+
+The model identifies the 18 subclasses of the **BPLD: Bangladeshi Plant Leave
+Dataset** and was trained by the companion LeafNet repository.
+
+- Dataset: <https://zenodo.org/records/18772107>
+- DOI: [10.5281/zenodo.18772107](https://doi.org/10.5281/zenodo.18772107)
+- Created by Tinny Biswas (Port City International University)
+- Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+If you use this app or model, please cite the dataset:
+
+> Biswas, T. (2026). *BPLD: Bangladeshi Plant Leave Dataset* (Version 1.0)
+> \[Data set\]. Zenodo. <https://doi.org/10.5281/zenodo.18772107>
+
+```bibtex
+@dataset{biswas_2026_bpld,
+  author    = {Biswas, Tinny},
+  title     = {BPLD: Bangladeshi Plant Leave Dataset},
+  month     = feb,
+  year      = 2026,
+  publisher = {Zenodo},
+  version   = {1.0},
+  doi       = {10.5281/zenodo.18772107},
+  url       = {https://doi.org/10.5281/zenodo.18772107}
+}
+```
 
 ## Limitations
 
