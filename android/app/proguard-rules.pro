@@ -1,1 +1,2 @@
 -keep class ai.onnxruntime.** { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
